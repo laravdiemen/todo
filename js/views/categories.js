@@ -23,12 +23,17 @@ export function renderCategories(root) {
       <form class="card add-category">
         <h2>Nieuwe categorie</h2>
         <div class="field-row">
-          <input type="color" name="color" value="${nextColor}" aria-label="Kleur">
+          ${colorPicker(nextColor, 'Kleur')}
           <input type="text" name="name" placeholder="Bijvoorbeeld: Huishouden" required autocomplete="off">
           <button type="submit" class="button primary">${icons.plus} Toevoegen</button>
         </div>
       </form>
     </main>`;
+
+  // Kleurrondjes meteen meekleuren terwijl je een kleur kiest
+  root.querySelectorAll('.color-picker input').forEach((input) => {
+    input.addEventListener('input', () => { input.parentElement.style.background = input.value; });
+  });
 
   // Nieuwe categorie
   const addForm = root.querySelector('.add-category');
@@ -65,11 +70,23 @@ function categoryRow(category) {
   const count = getData().items.filter((item) => item.categoryId === category.id).length;
   return html`
     <li class="row category-row" data-category="${category.id}" data-count="${count}">
-      <input type="color" name="color" value="${category.color}" aria-label="Kleur van ${category.name}">
+      ${colorPicker(category.color, `Kleur van ${category.name}`)}
       <input type="text" name="name" value="${category.name}" aria-label="Naam">
       <span class="count">${count}</span>
       <button class="icon-button danger" data-action="delete" aria-label="${category.name} verwijderen">
         ${icons.trash}
       </button>
     </li>`;
+}
+
+/**
+ * Een rond kleurvakje. De echte kleurkiezer van de browser ligt er
+ * onzichtbaar overheen: tik je op het rondje, dan opent die. Zo ziet het
+ * rondje er op iPhone, iPad en computer hetzelfde uit.
+ */
+function colorPicker(color, label) {
+  return html`
+    <label class="color-picker" style="background:${color}">
+      <input type="color" name="color" value="${color}" aria-label="${label}">
+    </label>`;
 }

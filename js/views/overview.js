@@ -18,8 +18,15 @@ const FILTER_KEY = 'todo-filter';
 let filter = localStorage.getItem(FILTER_KEY) || 'all';
 
 export function renderOverview(root) {
-  const categories = getCategoriesSorted();
-  if (filter !== 'all' && filter !== 'none' && !getCategory(filter)) filter = 'all';
+  // Aantal items per categorie ('none' = zonder categorie). Alleen categorieën
+  // waar iets in zit krijgen een filterknop.
+  const items = getData().items;
+  const countFor = (value) => items.filter((item) => matchesCategory(item, value)).length;
+  const categories = getCategoriesSorted().filter((category) => countFor(category.id) > 0);
+  const withoutCategory = countFor('none');
+
+  // Gekozen filter bestaat niet meer of is leeg geworden? Terug naar "Alles".
+  if (filter !== 'all' && countFor(filter) === 0) filter = 'all';
 
   // Reken elk item door, gesorteerd op eerstvolgende datum.
   const allRows = getData().items
@@ -48,9 +55,9 @@ export function renderOverview(root) {
     <main class="page">
       ${categories.length > 0 && html`
         <nav class="chips" aria-label="Filter op categorie">
-          ${chip('all', 'Alles')}
-          ${categories.map((category) => chip(category.id, category.name, category.color))}
-          ${getData().items.some((item) => !item.categoryId) && chip('none', 'Zonder categorie')}
+          ${chip('all', 'Alles', items.length)}
+          ${categories.map((category) => chip(category.id, category.name, countFor(category.id), category.color))}
+          ${withoutCategory > 0 && chip('none', 'Zonder categorie', withoutCategory)}
         </nav>`}
 
       ${allRows.length > 0 && rows.length === 0 && emptyState('Geen items in deze categorie.')}
@@ -127,15 +134,19 @@ function heroSummary(rows) {
 }
 
 function matchesFilter(item) {
-  if (filter === 'all') return true;
-  if (filter === 'none') return !item.categoryId;
-  return item.categoryId === filter;
+  return filter === 'all' || matchesCategory(item, filter);
 }
 
-function chip(value, label, color) {
+/** Hoort het item bij deze categorie? `value` is een categorie-id of 'none'. */
+function matchesCategory(item, value) {
+  return value === 'none' ? !item.categoryId : item.categoryId === value;
+}
+
+/** Filterknop met een klein getal voor het aantal items. */
+function chip(value, label, count, color) {
   return html`
     <button class="chip ${filter === value ? 'selected' : ''}" data-filter="${value}" aria-pressed="${filter === value}">
-      ${color && html`<span class="dot" style="background:${color}"></span>`}${label}
+      ${color && html`<span class="dot" style="background:${color}"></span>`}${label}<span class="chip-count">${count}</span>
     </button>`;
 }
 
