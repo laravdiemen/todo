@@ -9,13 +9,28 @@
   <meta name="apple-mobile-web-app-title" content="Todo">
   <title>Todo</title>
 
-  <!-- Thema direct zetten, vóór het tekenen (zie js/theme.js). -->
-  <script>
-    try {
-      document.documentElement.dataset.theme = localStorage.getItem('todo-theme')
-        || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    } catch (e) { /* geen opslag beschikbaar: standaard licht */ }
-  </script>
+  <!--
+    Content Security Policy: de browser laadt alleen bestanden van deze site
+    zelf, voert geen code uit die in de pagina is geïnjecteerd, en laat de app
+    alleen praten met deze site en api.github.com. Zo kan zelfs een
+    kwaadaardig script je token nergens anders naartoe sturen.
+    Ga je ooit iets van een andere site gebruiken? Voeg dat adres dan hier toe.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self';
+    style-src 'self' 'unsafe-inline';
+    img-src 'self' data:;
+    font-src 'self';
+    connect-src 'self' https://api.github.com;
+    manifest-src 'self';
+    worker-src 'self';
+    object-src 'none';
+    base-uri 'none';
+    form-action 'self'">
+
+  <!-- Thema direct zetten, vóór het tekenen (zie js/theme-init.js). -->
+  <script src="js/theme-init.js"></script>
 
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

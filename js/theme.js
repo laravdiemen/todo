@@ -6,8 +6,8 @@
  * De gekozen modus staat als data-theme="light" of "dark" op <html>;
  * css/style.css kiest daarmee de kleuren.
  *
- * (In index.html staat een klein stukje code dat het thema al zet vóórdat de
- * pagina getekend wordt, zodat het scherm niet eerst wit flitst.)
+ * (js/theme-init.js zet het thema al vóórdat de pagina getekend wordt,
+ * zodat het scherm niet eerst wit flitst.)
  */
 
 const THEME_KEY = 'todo-theme';

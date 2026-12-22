@@ -36,6 +36,7 @@ const APP_FILES = [
   'js/store.js',
   'js/sync.js',
   'js/theme.js',
+  'js/theme-init.js',
   'js/ui.js',
   'js/views/categories.js',
   'js/views/completion-sheet.js',
