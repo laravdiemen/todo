@@ -86,7 +86,7 @@ function syncButton() {
     error: 'Synchroniseren mislukt',
   };
   return html`
-    <a class="icon-button sync-button sync-${state}" href="#/settings" aria-label="${labels[state]}">
+    <a class="icon-button sync-button sync-${state}" href="#/settings" aria-label="${labels[state]}" title="Instellingen">
       ${icons.cloud}<span class="sync-dot"></span>
     </a>`;
 }

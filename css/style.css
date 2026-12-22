@@ -553,3 +553,10 @@ input[type="color"] { width: 48px; height: 48px; padding: 5px; flex-shrink: 0; c
 .help ol { margin: 14px 0 0; padding-left: 20px; }
 .help li { margin-bottom: 8px; }
 .help p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+
+/* Melding om 7:00 */
+.notify-panel .status-value { font-size: 24px; }
+.notify-panel .button { margin-top: 18px; }
+.button-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.button-row .button { flex: 1; }
+.notify-message { margin: 14px 0 0; font-weight: 600; }

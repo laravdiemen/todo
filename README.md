@@ -29,7 +29,7 @@ iPhone en iPad, en gehost op GitHub Pages, zonder eigen server of database.
 | 1 | Kern: datumlogica, schermen, opslag op het apparaat | ✅ klaar |
 | 2 | Synchroniseren met de privé-repo `todo-data` | ✅ klaar |
 | 3 | PWA: op beginscherm zetten, offline werken, badge op app-icoon | ✅ klaar |
-| 4 | Dagelijkse melding om 7:00 via GitHub Actions | gepland |
+| 4 | Dagelijkse melding om 7:00 via GitHub Actions | ✅ klaar |
 
 ## Online zetten met GitHub Pages
 
@@ -59,7 +59,25 @@ Na een push zie je de nieuwe versie dus de eerstvolgende keer dat je de app
 opent (soms pas de keer daarna).
 
 **Badge:** het getal op het app-icoon is het aantal items dat vandaag moet of te
-laat is. Op iOS werkt dat pas als de app meldingen mag sturen (fase 4).
+laat is. Op iOS werkt dat pas als de app meldingen mag sturen.
+
+## Melding om 7:00
+
+Elke ochtend stuurt een GitHub Action in `todo-data` een melding als er iets
+te doen of te laat is, bijvoorbeeld *"3 dingen voor vandaag: Te laat: Badkamer
+poetsen. Vandaag: Planten water geven, Bedden verschonen."*
+
+Instellen staat stap voor stap in de README van `todo-data`. Daarna zet je in
+de app (wolkje → **Meldingen aanzetten**) de melding aan op elk apparaat waarop
+je hem wilt krijgen. Met **Testmelding** kun je meteen kijken of het werkt.
+
+Hoe het samenwerkt:
+1. `js/notifications.js` vraagt toestemming, maakt een push-abonnement en zet
+   dat in `todo-data/push/subscriptions.json`.
+2. De Action in `todo-data` rekent met `js/schedule.js` uit deze repo uit wat er
+   vandaag moet, en stuurt een melding naar elk abonnement.
+3. `sw.js` ontvangt de melding, laat hem zien en zet het getal op het app-icoon.
+   Tik je erop, dan opent de app.
 
 ## Synchroniseren tussen iPhone en iPad
 
@@ -115,7 +133,7 @@ de bestanden staat, is precies wat de browser draait.
 ```
 index.html               De enige HTML-pagina; laadt css/style.css en js/app.js
 manifest.webmanifest     Naam, kleuren en iconen voor "Zet op beginscherm"
-sw.js                    Service worker: app werkt offline
+sw.js                    Service worker: app werkt offline, toont meldingen
 css/style.css            Alle opmaak. Kleuren staan als variabelen bovenaan.
 fonts/                   Lettertype voor titels (Bricolage Grotesque, OFL-licentie)
 icons/                   App-iconen (icon.svg is het origineel)
@@ -124,7 +142,9 @@ js/
   store.js               Alle data: lezen, wijzigen, opslaan
   schedule.js            Rekenlogica: volgende datum, te laat, schema als tekst
   dates.js               Hulpfuncties voor datums en Nederlandse datumteksten
+  github.js              Koppeling met GitHub: token, bestanden lezen/schrijven, Action starten
   sync.js                Synchroniseren met data.json op GitHub
+  notifications.js       Melding om 7:00 aan- en uitzetten, testmelding
   badge.js               Getal op het app-icoon
   merge.js               Twee versies van de data samenvoegen
   html.js                Klein hulpmiddel om veilig HTML te schrijven
@@ -137,7 +157,7 @@ js/
     item-form.js         Item aanmaken of bewerken
     completion-sheet.js  Paneel om af te vinken of een afvinking te bewerken
     categories.js        Categorieën beheren
-    settings.js          Synchroniseren instellen
+    settings.js          Instellingen: GitHub, synchroniseren, melding
 tests/
   schedule.test.js       Tests voor dates.js en schedule.js
   merge.test.js          Tests voor het samenvoegen
