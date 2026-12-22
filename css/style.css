@@ -1,0 +1,415 @@
+/*
+ * style.css — De opmaak van de hele app.
+ *
+ * Kleuren staan als variabelen bovenaan (licht en donker), zodat je ze op
+ * één plek kunt aanpassen. De app volgt automatisch de donkere modus van
+ * je iPhone/iPad.
+ */
+
+/* ---------- Kleuren en maten ---------- */
+
+:root {
+  --bg: #f4f4f7;
+  --surface: #ffffff;
+  --text: #1c1c1e;
+  --muted: #8e8e93;
+  --border: #e3e3e8;
+  --accent: #2f6fde;
+  --accent-text: #ffffff;
+  --late: #d33b2f;
+  --late-soft: #fdecea;
+  --today: #2f6fde;
+  --today-soft: #e8f0fd;
+  --ok: #2f9d57;
+
+  --radius: 14px;
+  --gap: 16px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121214;
+    --surface: #1e1e21;
+    --text: #f2f2f5;
+    --muted: #8e8e93;
+    --border: #2e2e33;
+    --accent: #5b92f0;
+    --late: #ff6b5e;
+    --late-soft: #3a1f1d;
+    --today: #5b92f0;
+    --today-soft: #1d2a40;
+    --ok: #4cc27a;
+  }
+}
+
+/* ---------- Basis ---------- */
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a { color: var(--accent); text-decoration: none; }
+
+[hidden] { display: none !important; }
+
+.icon { width: 22px; height: 22px; flex-shrink: 0; }
+
+/* Inhoud niet breder dan 640px, mooi gecentreerd op de iPad. */
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--gap) var(--gap) calc(var(--gap) * 3 + env(safe-area-inset-bottom));
+}
+
+/* ---------- Balk bovenaan ---------- */
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) var(--gap) 8px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.top-bar h1 { margin: 0; font-size: 17px; font-weight: 600; text-align: center; }
+
+.top-bar-side { display: flex; gap: 4px; }
+.top-bar-actions { justify-content: flex-end; }
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+.icon-button.primary { background: var(--accent); color: var(--accent-text); }
+.icon-button.danger { color: var(--late); }
+
+/* ---------- Knoppen ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.button.danger { color: var(--late); }
+.button.full { width: 100%; margin-top: calc(var(--gap) * 2); }
+.button .icon { width: 18px; height: 18px; }
+
+/* ---------- Filter-chips ---------- */
+
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 calc(var(--gap) * -1) var(--gap);
+  padding: 0 var(--gap) 4px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.chip.selected { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---------- Secties en lijsten ---------- */
+
+.section { margin-bottom: calc(var(--gap) * 1.5); }
+
+.section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.section-late h2 { color: var(--late); }
+.section-today h2 { color: var(--today); }
+
+.count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--border);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.list > li + li { border-top: 1px solid var(--border); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 12px 10px 16px;
+  color: var(--text);
+}
+
+.row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+}
+
+.row-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.row-title { font-weight: 500; overflow-wrap: anywhere; }
+.row-meta { font-size: 14px; color: var(--muted); }
+
+.status-late .row-meta { color: var(--late); }
+.status-today .row-meta { color: var(--today); }
+
+.check-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.status-late .check-button { border-color: var(--late); color: var(--late); }
+.status-today .check-button { border-color: var(--today); color: var(--today); }
+.check-button:active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+
+/* ---------- Item-detail ---------- */
+
+.detail-header { margin: 4px 4px var(--gap); }
+.detail-title { margin: 0 0 4px; font-size: 26px; line-height: 1.2; }
+.detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--muted); }
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--gap);
+  margin-bottom: calc(var(--gap) * 1.5);
+}
+
+.status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  flex-wrap: wrap;
+}
+.status-card.status-late { background: var(--late-soft); }
+.status-card.status-today { background: var(--today-soft); }
+.status-label { font-size: 13px; color: var(--muted); }
+.status-value { font-size: 20px; font-weight: 600; }
+.status-late .status-value { color: var(--late); }
+.status-today .status-value { color: var(--today); }
+.status-sub { font-size: 14px; color: var(--muted); }
+
+.history-row {
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.late-text { color: var(--late); }
+.ontime-text { color: var(--ok); }
+.history-note {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.history-note .icon { width: 16px; height: 16px; margin-top: 2px; color: var(--muted); }
+
+/* ---------- Formulieren ---------- */
+
+.form { display: flex; flex-direction: column; gap: var(--gap); }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.field > span, .field > legend { font-size: 14px; font-weight: 600; padding: 0; }
+.field-link { font-size: 14px; }
+
+/* 16px tekst voorkomt dat iOS inzoomt bij het typen. */
+input, select, textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+textarea { resize: vertical; }
+input[type="date"] { -webkit-appearance: none; appearance: none; }
+input[type="color"] { width: 44px; height: 44px; padding: 4px; flex-shrink: 0; }
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.field-row input[type="number"] { width: 72px; }
+.field-row select { width: auto; flex: 1; min-width: 120px; }
+.field-row input[type="text"] { flex: 1; min-width: 140px; width: auto; }
+
+.hint { margin: -8px 0 0; font-size: 13px; color: var(--muted); }
+.field .hint { margin: 0; }
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--border);
+}
+.segmented label { position: relative; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented span {
+  display: block;
+  padding: 8px;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 15px;
+  cursor: pointer;
+}
+.segmented input:checked + span { background: var(--surface); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+
+.preview { margin: 0; color: var(--muted); }
+
+.form-error { margin: 0; color: var(--late); font-weight: 600; }
+
+.form-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------- Categorieën ---------- */
+
+.category-row { padding-left: 12px; }
+.category-row input[type="text"] { flex: 1; border-color: transparent; background: transparent; padding-left: 4px; }
+.category-row input[type="text"]:focus { border-color: var(--border); }
+
+.add-category { margin-top: calc(var(--gap) * 1.5); }
+.add-category h2 { margin: 0 0 12px; font-size: 15px; }
+
+/* ---------- Lege toestand ---------- */
+
+.empty { padding: calc(var(--gap) * 2) var(--gap); text-align: center; color: var(--muted); }
+.empty p { margin: 0 0 var(--gap); }
+
+/* ---------- Afvink-paneel (dialog) ---------- */
+
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  margin: auto auto 0;
+  padding: 0;
+  border: none;
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  color: var(--text);
+}
+.sheet::backdrop { background: rgb(0 0 0 / 0.35); }
+
+@media (min-width: 600px) {
+  .sheet { margin: auto; border-radius: 20px; }
+}
+
+.sheet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+}
+.sheet-form h2 { margin: 0; font-size: 20px; }
+.sheet-subtitle { margin: -8px 0 4px; color: var(--muted); }
+
+.quick-dates { display: flex; gap: 8px; flex-wrap: wrap; }
+.date-preview { margin: -4px 0 0; font-size: 14px; color: var(--muted); }
+
+.sheet-buttons { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.spacer { flex: 1; }

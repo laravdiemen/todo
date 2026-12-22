@@ -1,0 +1,139 @@
+# Todo
+
+Een webapp om terugkerende taken bij te houden: dingen die je elke week, elke
+twee weken, elke maand, elke drie maanden of elk jaar moet doen. Gemaakt voor
+iPhone en iPad, en gehost op GitHub Pages, zonder eigen server of database.
+
+## Wat kan de app?
+
+- Items aanmaken met een titel, categorie en schema.
+- Twee soorten schema's:
+  - **Na de laatste keer**: elke N dagen, weken, maanden of jaren, gerekend vanaf
+    de dag dat je het het laatst deed.
+  - **Vast schema**: wekelijks op een vaste dag, maandelijks op een datum (of de
+    laatste dag), maandelijks op een weekdag (bijv. de laatste zaterdag), of
+    jaarlijks op een datum.
+- Afvinken voor vandaag of een eerdere datum, met een optionele notitie.
+- Volledige geschiedenis per item, met "x dagen te laat" per keer. Eerdere
+  afvinkingen en notities kun je bewerken of verwijderen.
+- Een overzicht met **Te laat**, **Vandaag** en **Binnenkort**, te filteren op categorie.
+- Categorieën aanmaken, hernoemen, een kleur geven en verwijderen.
+- Volgt automatisch de lichte of donkere modus van je apparaat.
+
+## Planning
+
+| Fase | Wat | Status |
+|---|---|---|
+| 1 | Kern: datumlogica, schermen, opslag op het apparaat | ✅ klaar |
+| 2 | Synchroniseren met de privé-repo `todo-data` | gepland |
+| 3 | PWA: op beginscherm zetten, offline werken, badge op app-icoon | gepland |
+| 4 | Dagelijkse melding om 7:00 via GitHub Actions | gepland |
+
+## Lokaal uitproberen
+
+De app gebruikt JavaScript-modules, en die werken niet als je `index.html`
+gewoon dubbelklikt. Start daarom een kleine webserver in deze map:
+
+```bash
+python3 -m http.server 8000
+```
+
+Open daarna <http://localhost:8000> in je browser. Tip: in Safari of Chrome kun
+je via de ontwikkelaarstools een iPhone-formaat kiezen.
+
+## Tests draaien
+
+De rekenlogica (wanneer moet iets weer gebeuren?) heeft automatische tests.
+Je hebt Node.js 18 of nieuwer nodig; installeren van pakketten is niet nodig.
+
+```bash
+node --test
+```
+
+## Hoe zit de code in elkaar?
+
+Gewone HTML, CSS en JavaScript, zonder framework en zonder build-stap. Wat in
+de bestanden staat, is precies wat de browser draait.
+
+```
+index.html               De enige HTML-pagina; laadt css/style.css en js/app.js
+css/style.css            Alle opmaak. Kleuren staan als variabelen bovenaan.
+js/
+  app.js                 Startpunt: kiest het scherm op basis van het adres (#/...)
+  store.js               Alle data: lezen, wijzigen, opslaan
+  schedule.js            Rekenlogica: volgende datum, te laat, schema als tekst
+  dates.js               Hulpfuncties voor datums en Nederlandse datumteksten
+  html.js                Klein hulpmiddel om veilig HTML te schrijven
+  icons.js               De iconen (SVG)
+  ui.js                  Bouwstenen die op meerdere schermen terugkomen
+  views/
+    overview.js          Hoofdscherm: te laat / vandaag / binnenkort
+    item-detail.js       Item met geschiedenis
+    item-form.js         Item aanmaken of bewerken
+    completion-sheet.js  Paneel om af te vinken of een afvinking te bewerken
+    categories.js        Categorieën beheren
+tests/
+  schedule.test.js       Tests voor dates.js en schedule.js
+```
+
+### Hoe een scherm werkt
+
+Elk scherm in `js/views/` is een functie die:
+
+1. de data ophaalt via `store.js`,
+2. de HTML maakt met `` html`...` `` (alles wat je met `${...}` invoegt wordt
+   automatisch veilig gemaakt), en
+3. daarna de knoppen koppelt met `addEventListener`.
+
+Wijzigt er data (via een functie uit `store.js`), dan tekent `app.js` het
+huidige scherm automatisch opnieuw.
+
+### De data
+
+Alles staat in één JSON-object, op het apparaat bewaard in `localStorage`:
+
+```json
+{
+  "version": 1,
+  "categories": [
+    { "id": "…", "name": "Huishouden", "color": "#4a90d9", "updatedAt": "…" }
+  ],
+  "items": [
+    {
+      "id": "…",
+      "title": "Badkamer poetsen",
+      "categoryId": "…",
+      "schedule": { "type": "monthlyWeekday", "every": 1, "nth": -1, "weekday": 6 },
+      "startDate": "2026-12-16",
+      "createdAt": "…",
+      "updatedAt": "…"
+    }
+  ],
+  "completions": [
+    { "id": "…", "itemId": "…", "date": "2027-01-02", "note": "Ook de kitranden", "createdAt": "…", "updatedAt": "…" }
+  ]
+}
+```
+
+Alle mogelijke schema's staan uitgelegd bovenaan `js/schedule.js`.
+
+### Afvinken en "te laat"
+
+Bij het afvinken vul je de dag in waarop je het **echt** deed. Voor welke
+geplande datum dat telde en hoeveel dagen te laat het was, wordt niet opgeslagen
+maar elke keer opnieuw uitgerekend (`analyzeItem` in `schedule.js`). Daardoor
+klopt alles ook als je later een datum in de geschiedenis aanpast.
+
+- **Na de laatste keer**: de volgende keer = echte datum + interval.
+- **Vast schema**: het schema schuift niet op als je te laat bent. Gemiste keren
+  stapelen niet op: één afvinking maakt alles bij. Vink je iets een paar dagen
+  te vroeg af, dan telt het voor de eerstvolgende geplande datum.
+
+## Veelvoorkomende aanpassingen
+
+- **Kleuren of lettergrootte**: de variabelen bovenaan `css/style.css`.
+- **Standaardkleuren voor nieuwe categorieën**: `PALETTE` in `js/views/categories.js`.
+- **Teksten als "over 2 weken"**: `formatDuration` en `formatRelative` in `js/dates.js`.
+- **Een nieuw soort schema**: `occurrenceOnOrAfter`, `occurrenceOnOrBefore` en
+  `describeSchedule` in `js/schedule.js`, plus de velden in `js/views/item-form.js`.
+  Voeg ook een test toe in `tests/schedule.test.js`.
