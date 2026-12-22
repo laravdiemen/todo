@@ -9,29 +9,37 @@
  *   #/item/<id>        item met geschiedenis
  *   #/item/<id>/edit   item bewerken
  *   #/categories       categorieën beheren
+ *   #/settings         synchroniseren met GitHub
  *
  * Een nieuw scherm toevoegen? Maak een bestand in js/views/ en zet een regel in ROUTES.
  */
 import { subscribe } from './store.js';
 import { applyTheme } from './theme.js';
+import { onSyncStatus, startAutoSync } from './sync.js';
 import { renderOverview } from './views/overview.js';
 import { renderItemDetail } from './views/item-detail.js';
 import { renderItemForm } from './views/item-form.js';
 import { renderCategories } from './views/categories.js';
+import { renderSettings } from './views/settings.js';
 
 const ROUTES = [
   { pattern: /^#\/new$/, render: (root) => renderItemForm(root) },
   { pattern: /^#\/item\/([^/]+)\/edit$/, render: (root, [id]) => renderItemForm(root, { id }) },
   { pattern: /^#\/item\/([^/]+)$/, render: (root, [id]) => renderItemDetail(root, { id }) },
   { pattern: /^#\/categories$/, render: (root) => renderCategories(root) },
+  { pattern: /^#\/settings$/, render: (root) => renderSettings(root) },
   { pattern: /.*/, render: (root) => renderOverview(root) }, // alles anders: overzicht
 ];
 
 const root = document.getElementById('app');
 let lastHash = null;
 
+function currentHash() {
+  return location.hash || '#/';
+}
+
 function render() {
-  const hash = location.hash || '#/';
+  const hash = currentHash();
   for (const route of ROUTES) {
     const match = hash.match(route.pattern);
     if (match) {
@@ -44,23 +52,30 @@ function render() {
   lastHash = hash;
 }
 
+/** Schermen met invulvelden: niet zomaar opnieuw tekenen, anders verdwijnt wat je typt. */
+function isFormScreen() {
+  const hash = currentHash();
+  return hash === '#/new' || hash.endsWith('/edit') || hash === '#/settings';
+}
+
 window.addEventListener('hashchange', render);
 
-// Data gewijzigd → huidig scherm opnieuw tekenen. Behalve in een formulier,
-// want dan zou wat je aan het typen bent verdwijnen.
+// Data gewijzigd (door jou of door een synchronisatie) → scherm opnieuw tekenen.
 subscribe(() => {
-  const hash = location.hash;
-  const isForm = hash === '#/new' || hash.endsWith('/edit');
-  if (!isForm) applyTheme();
-render();
+  if (!isFormScreen()) render();
 });
 
-// Nieuwe dag (app stond bijvoorbeeld 's nachts open) → opnieuw tekenen,
+// Sync-status veranderd → het wolkje op het overzicht bijwerken.
+onSyncStatus(() => {
+  if (currentHash() === '#/') render();
+});
+
+// Terug in de app (misschien is het intussen een nieuwe dag) → opnieuw tekenen,
 // zodat "vandaag" en "te laat" weer kloppen.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') applyTheme();
-render();
+  if (document.visibilityState === 'visible' && !isFormScreen()) render();
 });
 
 applyTheme();
 render();
+startAutoSync();

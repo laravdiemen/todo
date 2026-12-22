@@ -10,6 +10,7 @@ import {
   bindThemeButton, categoryLabel, emptyState, rhythmBar, statusDetail, statusText, themeButton,
 } from '../ui.js';
 import { openCompletionSheet } from './completion-sheet.js';
+import { getSyncStatus } from '../sync.js';
 
 const FILTER_KEY = 'todo-filter';
 
@@ -35,6 +36,7 @@ export function renderOverview(root) {
       <div class="hero-bar">
         <span class="hero-date">${todayText()}</span>
         <div class="hero-actions">
+          ${syncButton()}
           ${themeButton()}
           <a class="icon-button" href="#/categories" aria-label="Categorieën">${icons.tag}</a>
           <a class="icon-button primary" href="#/new" aria-label="Nieuw item">${icons.plus}</a>
@@ -71,6 +73,21 @@ export function renderOverview(root) {
   });
 
   bindThemeButton(root, () => renderOverview(root));
+}
+
+/** Knop naar het sync-scherm; een gekleurd puntje laat de status zien. */
+function syncButton() {
+  const { state } = getSyncStatus();
+  const labels = {
+    off: 'Synchroniseren instellen',
+    syncing: 'Bezig met synchroniseren',
+    ok: 'Gesynchroniseerd',
+    error: 'Synchroniseren mislukt',
+  };
+  return html`
+    <a class="icon-button sync-button sync-${state}" href="#/settings" aria-label="${labels[state]}">
+      ${icons.cloud}<span class="sync-dot"></span>
+    </a>`;
 }
 
 /** "Woensdag 16 december" */

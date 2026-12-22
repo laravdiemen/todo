@@ -95,8 +95,8 @@ a { color: var(--accent); text-decoration: none; }
 }
 
 .hero-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.hero-date { color: var(--muted); font-size: 15px; }
-.hero-actions { display: flex; gap: 4px; }
+.hero-date { min-width: 0; color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-actions { display: flex; flex-shrink: 0; }
 
 .hero-title {
   margin: 28px 0 0;
@@ -499,3 +499,44 @@ input[type="color"] { width: 48px; height: 48px; padding: 5px; flex-shrink: 0; c
 
 .sheet-buttons { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .spacer { flex: 1; }
+
+/* ---------- Synchroniseren ---------- */
+
+/* Wolkje op het overzicht met een statuspuntje */
+.sync-button { position: relative; }
+.sync-dot {
+  position: absolute;
+  right: 8px;
+  bottom: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg);
+  background: transparent;
+}
+.sync-off { color: var(--muted); }
+.sync-off .sync-dot { background: var(--muted); }
+.sync-syncing .sync-dot { background: var(--accent); }
+.sync-ok .sync-dot { background: var(--ok); }
+.sync-error .sync-dot { background: var(--late); }
+
+.sync-panel .button { margin-top: 18px; }
+.sync-error { color: var(--late); }
+.sync-repo { margin: 12px 0 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+
+.intro { margin: 4px 4px 28px; }
+.intro p { margin: 8px 0 0; color: var(--muted); max-width: 34em; }
+
+.form-heading { margin: 0 4px; font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+.field.grow { flex: 1; min-width: 140px; }
+
+.help {
+  margin-top: 28px;
+  padding: 16px 20px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+.help summary { font-weight: 600; cursor: pointer; }
+.help ol { margin: 14px 0 0; padding-left: 20px; }
+.help li { margin-bottom: 8px; }
+.help p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }

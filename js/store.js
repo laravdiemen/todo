@@ -8,10 +8,14 @@
  * Elk record heeft een `id` en een `updatedAt` (tijdstip van laatste wijziging).
  * Dat laatste is nodig om straks wijzigingen van iPhone en iPad samen te voegen.
  *
+ * Wat je verwijdert, komt met het tijdstip in `deleted` te staan. Zo weet je
+ * andere apparaat bij het synchroniseren dat het weg moet (zie js/merge.js).
+ *
  * Schermen lezen met `getData()` en de get-functies, en wijzigen met de
  * functies hieronder (addItem, updateItem, ...). Na elke wijziging wordt de
  * data opgeslagen en krijgt iedereen die zich met `subscribe` heeft aangemeld
- * een seintje, zodat het scherm opnieuw getekend wordt.
+ * een seintje, zodat het scherm opnieuw getekend wordt (en js/sync.js weet
+ * dat er iets naar GitHub moet).
  */
 
 const STORAGE_KEY = 'todo-data';
@@ -23,6 +27,7 @@ function emptyData() {
     categories: [], // { id, name, color, updatedAt }
     items: [],      // { id, title, categoryId, schedule, startDate, createdAt, updatedAt }
     completions: [], // { id, itemId, date, note, createdAt, updatedAt }
+    deleted: {},     // { [id]: tijdstip van verwijderen } — zodat een verwijdering ook op je andere apparaat doorkomt
   };
 }
 
@@ -80,6 +85,8 @@ export function updateItem(id, fields) {
 /** Verwijdert het item én de geschiedenis ervan. */
 export function deleteItem(id) {
   data.items = data.items.filter((item) => item.id !== id);
+  markDeleted(id);
+  for (const completion of getCompletionsForItem(id)) markDeleted(completion.id);
   data.completions = data.completions.filter((completion) => completion.itemId !== id);
   save();
 }
@@ -104,6 +111,7 @@ export function updateCompletion(id, fields) {
 
 export function deleteCompletion(id) {
   data.completions = data.completions.filter((completion) => completion.id !== id);
+  markDeleted(id);
   save();
 }
 
@@ -126,6 +134,7 @@ export function updateCategory(id, fields) {
 /** Verwijdert de categorie; items die erbij hoorden krijgen geen categorie. */
 export function deleteCategory(id) {
   data.categories = data.categories.filter((category) => category.id !== id);
+  markDeleted(id);
   for (const item of data.items) {
     if (item.categoryId === id) {
       item.categoryId = null;
@@ -139,16 +148,20 @@ export function deleteCategory(id) {
 /* Wijzigingen volgen                                                 */
 /* ------------------------------------------------------------------ */
 
-/** Laat `listener` aanroepen na elke wijziging. Geeft een afmeld-functie terug. */
+/**
+ * Laat `listener(data, source)` aanroepen na elke wijziging. `source` is
+ * 'local' (je deed zelf iets) of 'sync' (nieuwe data van GitHub).
+ * Geeft een afmeld-functie terug.
+ */
 export function subscribe(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-/** Vervang alle data in één keer (bijvoorbeeld na het ophalen van GitHub). */
+/** Vervang alle data in één keer (na het samenvoegen met GitHub). */
 export function replaceData(newData) {
   data = { ...emptyData(), ...newData };
-  save();
+  save('sync');
 }
 
 /* ------------------------------------------------------------------ */
@@ -165,13 +178,17 @@ function load() {
   }
 }
 
-function save() {
+function save(source = 'local') {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (error) {
     console.error('Kon data niet opslaan', error);
   }
-  listeners.forEach((listener) => listener(data));
+  listeners.forEach((listener) => listener(data, source));
+}
+
+function markDeleted(id) {
+  data.deleted[id] = timestamp();
 }
 
 function updateRecord(list, id, fields) {

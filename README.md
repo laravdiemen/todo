@@ -27,9 +27,34 @@ iPhone en iPad, en gehost op GitHub Pages, zonder eigen server of database.
 | Fase | Wat | Status |
 |---|---|---|
 | 1 | Kern: datumlogica, schermen, opslag op het apparaat | ✅ klaar |
-| 2 | Synchroniseren met de privé-repo `todo-data` | gepland |
+| 2 | Synchroniseren met de privé-repo `todo-data` | ✅ klaar |
 | 3 | PWA: op beginscherm zetten, offline werken, badge op app-icoon | gepland |
 | 4 | Dagelijkse melding om 7:00 via GitHub Actions | gepland |
+
+## Synchroniseren tussen iPhone en iPad
+
+Je data staat in `data.json` in de privé-repo `todo-data`. Elk apparaat heeft
+een eigen kopie en houdt die bij via de GitHub API. Er is geen server nodig.
+
+**Instellen (één keer per apparaat):** tik op het wolkje rechtsboven en plak
+een *fine-grained personal access token*. In de app staat stap voor stap hoe je
+die maakt: alleen toegang tot `todo-data`, met **Contents: Read and write**.
+`data.json` wordt bij de eerste synchronisatie vanzelf aangemaakt.
+
+**Wanneer:** bij het openen van de app, als je terugkomt in de app, twee
+seconden na elke wijziging en als je weer internet hebt. Zonder internet werkt
+alles gewoon door; de wijzigingen gaan mee bij de volgende synchronisatie.
+
+**Samenvoegen** (`js/merge.js`): records worden herkend aan hun `id`. Is iets op
+beide apparaten gewijzigd, dan wint de nieuwste wijziging. Verwijderingen staan
+met tijdstip in `deleted`, zodat ze ook op het andere apparaat doorkomen.
+Schrijven gebeurt met de versie (`sha`) die we gelezen hebben. Heeft het andere
+apparaat intussen geschreven, dan weigert GitHub, en haalt de app eerst de
+nieuwe versie op. Elke synchronisatie met wijzigingen is een commit in
+`todo-data`, dus je hebt ook meteen een volledige versiegeschiedenis.
+
+Het wolkje laat de status zien: groen is bijgewerkt, rood is een fout (tik
+erop voor uitleg), grijs is nog niet ingesteld.
 
 ## Lokaal uitproberen
 
@@ -65,6 +90,8 @@ js/
   store.js               Alle data: lezen, wijzigen, opslaan
   schedule.js            Rekenlogica: volgende datum, te laat, schema als tekst
   dates.js               Hulpfuncties voor datums en Nederlandse datumteksten
+  sync.js                Synchroniseren met data.json op GitHub
+  merge.js               Twee versies van de data samenvoegen
   html.js                Klein hulpmiddel om veilig HTML te schrijven
   theme.js               Licht/donker wisselen en onthouden
   icons.js               De iconen (SVG)
@@ -75,8 +102,10 @@ js/
     item-form.js         Item aanmaken of bewerken
     completion-sheet.js  Paneel om af te vinken of een afvinking te bewerken
     categories.js        Categorieën beheren
+    settings.js          Synchroniseren instellen
 tests/
   schedule.test.js       Tests voor dates.js en schedule.js
+  merge.test.js          Tests voor het samenvoegen
 ```
 
 ### Hoe een scherm werkt
@@ -93,7 +122,8 @@ huidige scherm automatisch opnieuw.
 
 ### De data
 
-Alles staat in één JSON-object, op het apparaat bewaard in `localStorage`:
+Alles staat in één JSON-object, op het apparaat bewaard in `localStorage` en
+op GitHub in `todo-data/data.json`:
 
 ```json
 {
@@ -114,7 +144,8 @@ Alles staat in één JSON-object, op het apparaat bewaard in `localStorage`:
   ],
   "completions": [
     { "id": "…", "itemId": "…", "date": "2027-01-02", "note": "Ook de kitranden", "createdAt": "…", "updatedAt": "…" }
-  ]
+  ],
+  "deleted": { "<id van iets dat je verwijderd hebt>": "2027-01-03T09:12:00.000Z" }
 }
 ```
 
