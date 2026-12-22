@@ -13,6 +13,7 @@
  * Een nieuw scherm toevoegen? Maak een bestand in js/views/ en zet een regel in ROUTES.
  */
 import { subscribe } from './store.js';
+import { applyTheme } from './theme.js';
 import { renderOverview } from './views/overview.js';
 import { renderItemDetail } from './views/item-detail.js';
 import { renderItemForm } from './views/item-form.js';
@@ -50,13 +51,16 @@ window.addEventListener('hashchange', render);
 subscribe(() => {
   const hash = location.hash;
   const isForm = hash === '#/new' || hash.endsWith('/edit');
-  if (!isForm) render();
+  if (!isForm) applyTheme();
+render();
 });
 
 // Nieuwe dag (app stond bijvoorbeeld 's nachts open) → opnieuw tekenen,
 // zodat "vandaag" en "te laat" weer kloppen.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') render();
+  if (document.visibilityState === 'visible') applyTheme();
+render();
 });
 
+applyTheme();
 render();

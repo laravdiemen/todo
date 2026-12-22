@@ -3,10 +3,10 @@
  */
 import { html } from '../html.js';
 import { icons } from '../icons.js';
-import { formatDuration, formatLong, formatRelative, formatShort } from '../dates.js';
+import { formatDuration, formatLong, formatShort } from '../dates.js';
 import { deleteItem, getCategory, getCompletionsForItem, getItem } from '../store.js';
 import { analyzeItem, describeSchedule } from '../schedule.js';
-import { categoryDot, emptyState, statusText, topBar } from '../ui.js';
+import { categoryLabel, emptyState, rhythmBar, statusDetail, statusText, topBar } from '../ui.js';
 import { openCompletionSheet } from './completion-sheet.js';
 
 export function renderItemDetail(root, { id }) {
@@ -17,8 +17,9 @@ export function renderItemDetail(root, { id }) {
     return;
   }
 
-  const category = getCategory(item.categoryId);
   const analysis = analyzeItem(item, getCompletionsForItem(item.id));
+  // De datum staat al onder de balk; hier alleen "x keer gemist".
+  const detail = analysis.status === 'late' ? statusDetail(analysis) : null;
 
   root.innerHTML = html`
     ${topBar({
@@ -28,45 +29,40 @@ export function renderItemDetail(root, { id }) {
     })}
     <main class="page">
       <div class="detail-header">
+        ${categoryLabel(getCategory(item.categoryId))}
         <h1 class="detail-title">${item.title}</h1>
-        <p class="detail-meta">
-          ${categoryDot(category)} ${category ? category.name : 'Geen categorie'}
-          · ${describeSchedule(item.schedule)}
-        </p>
+        <p class="detail-schedule">${describeSchedule(item.schedule)}</p>
       </div>
 
-      <div class="card status-card status-${analysis.status}">
-        <div>
-          <div class="status-label">Volgende keer</div>
-          <div class="status-value">${statusText(analysis)}</div>
-          ${analysis.status === 'late' && html`<div class="status-sub">Gepland op ${formatShort(analysis.nextDue)}</div>`}
-          <div class="status-sub">
-            ${analysis.lastDone
-              ? `Laatst gedaan: ${formatShort(analysis.lastDone)} (${formatRelative(analysis.lastDone)})`
-              : 'Nog nooit gedaan'}
-          </div>
+      <div class="status-panel status-${analysis.status}">
+        <p class="status-value">${statusText(analysis)}</p>
+        ${detail && html`<p class="status-sub">${detail}</p>`}
+        ${rhythmBar(analysis, { large: true })}
+        <div class="rhythm-ends">
+          <span>${analysis.lastDone ? `Laatst ${formatShort(analysis.lastDone)}` : 'Nog nooit gedaan'}</span>
+          <span>${analysis.status === 'late' ? 'Gepland' : 'Volgende'} ${formatShort(analysis.nextDue)}</span>
         </div>
-        <button class="button primary" data-action="complete">${icons.check} Afvinken</button>
+        <button class="button primary full" data-action="complete">${icons.check} Afvinken</button>
       </div>
 
       <section class="section">
-        <h2>Geschiedenis <span class="count">${analysis.history.length}</span></h2>
+        <h2>Geschiedenis<span class="count">${analysis.history.length}</span></h2>
         ${analysis.history.length === 0
-          ? emptyState('Nog niets afgevinkt.')
-          : html`<ul class="list">${analysis.history.map(historyRow)}</ul>`}
+          ? emptyState('Hier komt elke keer te staan dat je het gedaan hebt.')
+          : html`<ol class="timeline">${analysis.history.map(historyEntry)}</ol>`}
       </section>
 
-      <button class="button danger full" data-action="delete">${icons.trash} Item verwijderen</button>
+      <button class="button subtle-danger" data-action="delete">${icons.trash} Item verwijderen</button>
     </main>`;
 
   root.querySelector('[data-action="complete"]').addEventListener('click', () => {
     openCompletionSheet({ itemId: item.id });
   });
 
-  root.querySelectorAll('[data-completion]').forEach((row) => {
-    row.addEventListener('click', () => {
-      const entry = analysis.history.find((h) => h.completion.id === row.dataset.completion);
-      openCompletionSheet({ completion: entry.completion });
+  root.querySelectorAll('[data-completion]').forEach((entry) => {
+    entry.addEventListener('click', () => {
+      const found = analysis.history.find((h) => h.completion.id === entry.dataset.completion);
+      openCompletionSheet({ completion: found.completion });
     });
   });
 
@@ -78,17 +74,15 @@ export function renderItemDetail(root, { id }) {
   });
 }
 
-function historyRow({ completion, daysLate }) {
+/** Eén punt op de tijdlijn. Tikken = bewerken. */
+function historyEntry({ completion, daysLate }) {
+  const late = daysLate > 0;
   return html`
-    <li>
-      <button class="row history-row" data-completion="${completion.id}">
-        <span class="row-text">
-          <span class="row-title">${formatLong(completion.date)}</span>
-          <span class="row-meta ${daysLate > 0 ? 'late-text' : 'ontime-text'}">
-            ${daysLate > 0 ? `${formatDuration(daysLate)} te laat` : 'Op tijd'}
-          </span>
-          ${completion.note && html`<span class="history-note">${icons.note} ${completion.note}</span>`}
-        </span>
+    <li class="timeline-entry ${late ? 'is-late' : 'is-ontime'}">
+      <button class="timeline-button" data-completion="${completion.id}" aria-label="Afvinking van ${formatLong(completion.date)} bewerken">
+        <span class="timeline-date">${formatLong(completion.date)}</span>
+        <span class="timeline-status">${late ? `${formatDuration(daysLate)} te laat` : 'Op tijd'}</span>
+        ${completion.note && html`<span class="timeline-note">${completion.note}</span>`}
       </button>
     </li>`;
 }

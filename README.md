@@ -18,7 +18,9 @@ iPhone en iPad, en gehost op GitHub Pages, zonder eigen server of database.
   afvinkingen en notities kun je bewerken of verwijderen.
 - Een overzicht met **Te laat**, **Vandaag** en **Binnenkort**, te filteren op categorie.
 - Categorieën aanmaken, hernoemen, een kleur geven en verwijderen.
-- Volgt automatisch de lichte of donkere modus van je apparaat.
+- Lichte en donkere modus, met een knop om te wisselen. Zonder keuze volgt de
+  app je apparaat.
+- Een ritmebalk per item die volloopt van de vorige keer tot de volgende keer.
 
 ## Planning
 
@@ -64,6 +66,7 @@ js/
   schedule.js            Rekenlogica: volgende datum, te laat, schema als tekst
   dates.js               Hulpfuncties voor datums en Nederlandse datumteksten
   html.js                Klein hulpmiddel om veilig HTML te schrijven
+  theme.js               Licht/donker wisselen en onthouden
   icons.js               De iconen (SVG)
   ui.js                  Bouwstenen die op meerdere schermen terugkomen
   views/
@@ -131,7 +134,8 @@ klopt alles ook als je later een datum in de geschiedenis aanpast.
 
 ## Veelvoorkomende aanpassingen
 
-- **Kleuren of lettergrootte**: de variabelen bovenaan `css/style.css`.
+- **Kleuren**: de variabelen bovenaan `css/style.css` (een set voor licht, een voor donker).
+- **Lettertype van de titels**: `--font-display` in `css/style.css` en de link naar Google Fonts in `index.html`.
 - **Standaardkleuren voor nieuwe categorieën**: `PALETTE` in `js/views/categories.js`.
 - **Teksten als "over 2 weken"**: `formatDuration` en `formatRelative` in `js/dates.js`.
 - **Een nieuw soort schema**: `occurrenceOnOrAfter`, `occurrenceOnOrBefore` en

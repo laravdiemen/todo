@@ -3,9 +3,12 @@
  */
 import { html } from '../html.js';
 import { icons } from '../icons.js';
+import { formatRelative, splitDate, today, weekday, MONTH_NAMES, WEEKDAY_NAMES } from '../dates.js';
 import { getCategoriesSorted, getCategory, getCompletionsForItem, getData } from '../store.js';
 import { analyzeItem } from '../schedule.js';
-import { categoryDot, emptyState, statusText, topBar } from '../ui.js';
+import {
+  bindThemeButton, categoryLabel, emptyState, rhythmBar, statusDetail, statusText, themeButton,
+} from '../ui.js';
 import { openCompletionSheet } from './completion-sheet.js';
 
 const FILTER_KEY = 'todo-filter';
@@ -17,26 +20,29 @@ export function renderOverview(root) {
   const categories = getCategoriesSorted();
   if (filter !== 'all' && filter !== 'none' && !getCategory(filter)) filter = 'all';
 
-  // Reken elk item door en verdeel ze over de drie groepen.
-  const rows = getData().items
-    .filter((item) => matchesFilter(item))
+  // Reken elk item door, gesorteerd op eerstvolgende datum.
+  const allRows = getData().items
     .map((item) => ({ item, analysis: analyzeItem(item, getCompletionsForItem(item.id)) }))
     .sort((a, b) => (a.analysis.nextDue.localeCompare(b.analysis.nextDue)
       || a.item.title.localeCompare(b.item.title, 'nl')));
 
-  const late = rows.filter((row) => row.analysis.status === 'late');
-  const dueToday = rows.filter((row) => row.analysis.status === 'today');
-  const upcoming = rows.filter((row) => row.analysis.status === 'upcoming');
-
-  const hasItems = getData().items.length > 0;
+  // De lijsten volgen het filter; de kop bovenaan telt altijd alles.
+  const rows = allRows.filter((row) => matchesFilter(row.item));
+  const byStatus = (list, status) => list.filter((row) => row.analysis.status === status);
 
   root.innerHTML = html`
-    ${topBar({
-      title: 'Todo',
-      actions: html`
-        <a class="icon-button" href="#/categories" aria-label="Categorieën">${icons.tag}</a>
-        <a class="icon-button primary" href="#/new" aria-label="Nieuw item">${icons.plus}</a>`,
-    })}
+    <header class="hero">
+      <div class="hero-bar">
+        <span class="hero-date">${todayText()}</span>
+        <div class="hero-actions">
+          ${themeButton()}
+          <a class="icon-button" href="#/categories" aria-label="Categorieën">${icons.tag}</a>
+          <a class="icon-button primary" href="#/new" aria-label="Nieuw item">${icons.plus}</a>
+        </div>
+      </div>
+      ${heroSummary(allRows)}
+    </header>
+
     <main class="page">
       ${categories.length > 0 && html`
         <nav class="chips" aria-label="Filter op categorie">
@@ -45,18 +51,13 @@ export function renderOverview(root) {
           ${getData().items.some((item) => !item.categoryId) && chip('none', 'Zonder categorie')}
         </nav>`}
 
-      ${!hasItems && emptyState(
-        'Nog geen items. Maak je eerste terugkerende taak aan.',
-        html`<a class="button primary" href="#/new">${icons.plus} Nieuw item</a>`,
-      )}
-      ${hasItems && rows.length === 0 && emptyState('Geen items in deze categorie.')}
+      ${allRows.length > 0 && rows.length === 0 && emptyState('Geen items in deze categorie.')}
 
-      ${section('Te laat', late, 'late')}
-      ${section('Vandaag', dueToday, 'today')}
-      ${section('Binnenkort', upcoming, 'upcoming')}
+      ${section('Te laat', byStatus(rows, 'late'), 'late')}
+      ${section('Vandaag', byStatus(rows, 'today'), 'today')}
+      ${section('Binnenkort', byStatus(rows, 'upcoming'), 'upcoming')}
     </main>`;
 
-  // Filter-knoppen
   root.querySelectorAll('[data-filter]').forEach((button) => {
     button.addEventListener('click', () => {
       filter = button.dataset.filter;
@@ -65,10 +66,46 @@ export function renderOverview(root) {
     });
   });
 
-  // Afvink-knoppen
   root.querySelectorAll('[data-complete]').forEach((button) => {
     button.addEventListener('click', () => openCompletionSheet({ itemId: button.dataset.complete }));
   });
+
+  bindThemeButton(root, () => renderOverview(root));
+}
+
+/** "Woensdag 16 december" */
+function todayText() {
+  const date = today();
+  const { day, month } = splitDate(date);
+  const name = WEEKDAY_NAMES[weekday(date)];
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${day} ${MONTH_NAMES[month - 1]}`;
+}
+
+/** De grote kop: hoe staat het ervoor? */
+function heroSummary(rows) {
+  if (rows.length === 0) {
+    return html`
+      <h1 class="hero-title">Wat komt er steeds terug?</h1>
+      <p class="hero-sub">Maak je eerste item aan, bijvoorbeeld planten water geven of de verwarming ontluchten.</p>
+      <a class="button primary" href="#/new">${icons.plus} Nieuw item</a>`;
+  }
+
+  const late = rows.filter((row) => row.analysis.status === 'late').length;
+  const dueToday = rows.filter((row) => row.analysis.status === 'today').length;
+
+  if (late === 0 && dueToday === 0) {
+    const next = rows[0];
+    return html`
+      <h1 class="hero-title">Alles bij</h1>
+      <p class="hero-sub">Volgende: ${next.item.title}, ${formatRelative(next.analysis.nextDue)}.</p>`;
+  }
+
+  return html`
+    <h1 class="hero-title">
+      ${late > 0 && html`<span class="hero-late">${late} te laat</span>`}
+      ${late > 0 && dueToday > 0 && ' en '}
+      ${dueToday > 0 && html`<span class="hero-today">${dueToday} voor vandaag</span>`}
+    </h1>`;
 }
 
 function matchesFilter(item) {
@@ -79,7 +116,7 @@ function matchesFilter(item) {
 
 function chip(value, label, color) {
   return html`
-    <button class="chip ${filter === value ? 'selected' : ''}" data-filter="${value}">
+    <button class="chip ${filter === value ? 'selected' : ''}" data-filter="${value}" aria-pressed="${filter === value}">
       ${color && html`<span class="dot" style="background:${color}"></span>`}${label}
     </button>`;
 }
@@ -88,21 +125,23 @@ function section(title, rows, kind) {
   if (rows.length === 0) return null;
   return html`
     <section class="section section-${kind}">
-      <h2>${title} <span class="count">${rows.length}</span></h2>
+      <h2>${title}<span class="count">${rows.length}</span></h2>
       <ul class="list">${rows.map(itemRow)}</ul>
     </section>`;
 }
 
 function itemRow({ item, analysis }) {
-  const category = getCategory(item.categoryId);
+  const detail = statusDetail(analysis);
   return html`
     <li class="row status-${analysis.status}">
       <a class="row-main" href="#/item/${item.id}">
-        ${categoryDot(category)}
-        <span class="row-text">
-          <span class="row-title">${item.title}</span>
-          <span class="row-meta">${statusText(analysis)}${category && html` · ${category.name}`}</span>
+        <span class="row-title">${item.title}</span>
+        <span class="row-meta">
+          <span class="row-status">${statusText(analysis)}</span>
+          ${detail && html`<span>${detail}</span>`}
+          ${categoryLabel(getCategory(item.categoryId))}
         </span>
+        ${rhythmBar(analysis)}
       </a>
       <button class="check-button" data-complete="${item.id}" aria-label="${item.title} afvinken">
         ${icons.check}

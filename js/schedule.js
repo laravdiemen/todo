@@ -196,14 +196,36 @@ export function analyzeItem(item, completions, onDate = today()) {
   if (daysUntil < 0) status = 'late';
   else if (daysUntil === 0) status = 'today';
 
+  const lastDone = sorted.length ? sorted[sorted.length - 1].date : null;
+
   return {
     nextDue: due,
+    cycleStart: cycleStartFor(schedule, startDate, due, lastDone),
     status,
     daysUntil,
     missedCount: status === 'late' && isFixed(schedule) ? countMissed(schedule, startDate, due, onDate) : 0,
-    lastDone: sorted.length ? sorted[sorted.length - 1].date : null,
+    lastDone,
     history: history.reverse(),
   };
+}
+
+/**
+ * Begin van de huidige ronde, voor de ritmebalk: die loopt van `cycleStart`
+ * tot `nextDue`. Bij "na de laatste keer" is dat de laatste keer gedaan; bij
+ * een vast schema de vorige geplande datum.
+ */
+function cycleStartFor(schedule, startDate, nextDue, lastDone) {
+  if (isFixed(schedule)) {
+    return occurrenceOnOrBefore(schedule, startDate, addDays(nextDue, -1)) || lastDone || startDate;
+  }
+  return lastDone || startDate;
+}
+
+/** Hoe ver de huidige ronde is, van 0 (net gedaan) tot 1 (nu aan de beurt). */
+export function cycleProgress(analysis, onDate = today()) {
+  const total = daysBetween(analysis.cycleStart, analysis.nextDue);
+  if (total <= 0) return 1;
+  return Math.min(1, Math.max(0, daysBetween(analysis.cycleStart, onDate) / total));
 }
 
 /** Hoeveel geplande datums liggen er vanaf `from` tot (niet t/m) `until`? */
