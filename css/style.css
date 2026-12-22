@@ -8,6 +8,18 @@
  * van de vorige keer tot de volgende keer.
  */
 
+/* ---------- Lettertype voor titels ---------- */
+
+/* Bricolage Grotesque (vrij te gebruiken, zie fonts/OFL.txt). Zit in de app
+   zelf, zodat het ook zonder internet werkt. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/bricolage-grotesque.woff2") format("woff2");
+}
+
 /* ---------- Kleuren, letters en maten ---------- */
 
 :root,
@@ -515,7 +527,8 @@ input[type="color"] { width: 48px; height: 48px; padding: 5px; flex-shrink: 0; c
   background: transparent;
 }
 .sync-off { color: var(--muted); }
-.sync-off .sync-dot { background: var(--muted); }
+.sync-off .sync-dot,
+.sync-offline .sync-dot { background: var(--muted); }
 .sync-syncing .sync-dot { background: var(--accent); }
 .sync-ok .sync-dot { background: var(--ok); }
 .sync-error .sync-dot { background: var(--late); }

@@ -28,8 +28,38 @@ iPhone en iPad, en gehost op GitHub Pages, zonder eigen server of database.
 |---|---|---|
 | 1 | Kern: datumlogica, schermen, opslag op het apparaat | ✅ klaar |
 | 2 | Synchroniseren met de privé-repo `todo-data` | ✅ klaar |
-| 3 | PWA: op beginscherm zetten, offline werken, badge op app-icoon | gepland |
+| 3 | PWA: op beginscherm zetten, offline werken, badge op app-icoon | ✅ klaar |
 | 4 | Dagelijkse melding om 7:00 via GitHub Actions | gepland |
+
+## Online zetten met GitHub Pages
+
+1. Maak de repo `todo` **publiek**: *Settings → General → Danger Zone → Change
+   repository visibility*. Er staan geen geheimen in deze repo; je token staat
+   alleen op je apparaten en je data in de privé-repo `todo-data`.
+2. Ga naar *Settings → Pages*. Kies bij *Source* **Deploy from a branch**, dan
+   branch **main** en map **/ (root)**, en klik op *Save*.
+3. Na een minuut of twee staat de app op <https://laravdiemen.github.io/todo/>.
+
+Elke `git push` naar `main` zet automatisch de nieuwe versie online.
+
+## Op je iPhone en iPad zetten
+
+1. Open <https://laravdiemen.github.io/todo/> in **Safari**.
+2. Tik op de deelknop (vierkantje met pijl omhoog) en kies **Zet op beginscherm**.
+3. Open de app vanaf je beginscherm, tik op het wolkje en plak je token.
+
+Let op: de app op je beginscherm heeft een eigen opslag, los van Safari. Vul je
+token dus in vanuit de app op je beginscherm, niet in Safari.
+
+**Offline:** de service worker (`sw.js`) bewaart alle bestanden van de app. Zonder
+internet opent de app gewoon en kun je alles doen; de sync volgt later.
+
+**Updates:** met internet haalt de app altijd eerst de nieuwste bestanden op.
+Na een push zie je de nieuwe versie dus de eerstvolgende keer dat je de app
+opent (soms pas de keer daarna).
+
+**Badge:** het getal op het app-icoon is het aantal items dat vandaag moet of te
+laat is. Op iOS werkt dat pas als de app meldingen mag sturen (fase 4).
 
 ## Synchroniseren tussen iPhone en iPad
 
@@ -84,13 +114,18 @@ de bestanden staat, is precies wat de browser draait.
 
 ```
 index.html               De enige HTML-pagina; laadt css/style.css en js/app.js
+manifest.webmanifest     Naam, kleuren en iconen voor "Zet op beginscherm"
+sw.js                    Service worker: app werkt offline
 css/style.css            Alle opmaak. Kleuren staan als variabelen bovenaan.
+fonts/                   Lettertype voor titels (Bricolage Grotesque, OFL-licentie)
+icons/                   App-iconen (icon.svg is het origineel)
 js/
   app.js                 Startpunt: kiest het scherm op basis van het adres (#/...)
   store.js               Alle data: lezen, wijzigen, opslaan
   schedule.js            Rekenlogica: volgende datum, te laat, schema als tekst
   dates.js               Hulpfuncties voor datums en Nederlandse datumteksten
   sync.js                Synchroniseren met data.json op GitHub
+  badge.js               Getal op het app-icoon
   merge.js               Twee versies van de data samenvoegen
   html.js                Klein hulpmiddel om veilig HTML te schrijven
   theme.js               Licht/donker wisselen en onthouden
@@ -166,7 +201,8 @@ klopt alles ook als je later een datum in de geschiedenis aanpast.
 ## Veelvoorkomende aanpassingen
 
 - **Kleuren**: de variabelen bovenaan `css/style.css` (een set voor licht, een voor donker).
-- **Lettertype van de titels**: `--font-display` in `css/style.css` en de link naar Google Fonts in `index.html`.
+- **Lettertype van de titels**: `--font-display` en `@font-face` in `css/style.css`, bestand in `fonts/`.
+- **Nieuw bestand toegevoegd?** Zet het ook in `APP_FILES` in `sw.js`, zodat het offline beschikbaar is.
 - **Standaardkleuren voor nieuwe categorieën**: `PALETTE` in `js/views/categories.js`.
 - **Teksten als "over 2 weken"**: `formatDuration` en `formatRelative` in `js/dates.js`.
 - **Een nieuw soort schema**: `occurrenceOnOrAfter`, `occurrenceOnOrBefore` en

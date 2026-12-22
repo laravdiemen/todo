@@ -122,6 +122,10 @@ function statusHtml({ state, message, lastSync }) {
   if (state === 'syncing') {
     return html`<p class="status-value">Bezig…</p>`;
   }
+  if (state === 'offline') {
+    return html`<p class="status-value">Offline</p>
+      <p class="status-sub">Je wijzigingen staan veilig op dit apparaat en gaan mee zodra je weer internet hebt.</p>`;
+  }
   if (state === 'error') {
     return html`<p class="status-value sync-error">Niet gelukt</p><p class="status-sub">${message}</p>`;
   }

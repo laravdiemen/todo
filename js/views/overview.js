@@ -80,6 +80,7 @@ function syncButton() {
   const { state } = getSyncStatus();
   const labels = {
     off: 'Synchroniseren instellen',
+    offline: 'Offline: wijzigingen gaan later mee',
     syncing: 'Bezig met synchroniseren',
     ok: 'Gesynchroniseerd',
     error: 'Synchroniseren mislukt',
@@ -90,12 +91,12 @@ function syncButton() {
     </a>`;
 }
 
-/** "Woensdag 16 december" */
+/** "Woensdag 16 dec" (maand kort, zodat het naast de knoppen past) */
 function todayText() {
   const date = today();
   const { day, month } = splitDate(date);
   const name = WEEKDAY_NAMES[weekday(date)];
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${day} ${MONTH_NAMES[month - 1]}`;
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${day} ${MONTH_NAMES[month - 1].slice(0, 3)}`;
 }
 
 /** De grote kop: hoe staat het ervoor? */

@@ -16,6 +16,7 @@
 import { subscribe } from './store.js';
 import { applyTheme } from './theme.js';
 import { onSyncStatus, startAutoSync } from './sync.js';
+import { updateBadge } from './badge.js';
 import { renderOverview } from './views/overview.js';
 import { renderItemDetail } from './views/item-detail.js';
 import { renderItemForm } from './views/item-form.js';
@@ -52,6 +53,10 @@ function render() {
   lastHash = hash;
 }
 
+// Data gewijzigd of terug in de app: badge op het app-icoon bijwerken.
+subscribe(updateBadge);
+document.addEventListener('visibilitychange', updateBadge);
+
 /** Schermen met invulvelden: niet zomaar opnieuw tekenen, anders verdwijnt wat je typt. */
 function isFormScreen() {
   const hash = currentHash();
@@ -76,6 +81,15 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !isFormScreen()) render();
 });
 
+// Service worker aanmelden, zodat de app ook offline opent (zie sw.js).
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch((error) => console.error('Service worker', error));
+}
+
+// Vraag de browser de data niet zomaar op te ruimen als er weinig ruimte is.
+navigator.storage?.persist?.();
+
 applyTheme();
 render();
+updateBadge();
 startAutoSync();

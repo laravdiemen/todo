@@ -62,7 +62,7 @@ export function isConfigured() {
 /* ------------------------------------------------------------------ */
 
 /**
- * state: 'off' (niet ingesteld), 'syncing', 'ok' of 'error'
+ * state: 'off' (niet ingesteld), 'offline', 'syncing', 'ok' of 'error'
  * message: foutmelding bij 'error'
  * lastSync: tijdstip (ISO) van de laatste gelukte synchronisatie
  */
@@ -103,6 +103,10 @@ let runAgain = false;   // tijdens het synchroniseren iets gewijzigd? Dan straks
 export function syncNow() {
   if (!isConfigured()) {
     setStatus('off');
+    return Promise.resolve();
+  }
+  if (navigator.onLine === false) {
+    setStatus('offline');
     return Promise.resolve();
   }
   if (running) {
